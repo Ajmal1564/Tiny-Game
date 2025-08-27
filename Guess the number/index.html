@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LET'S PLAY</title>
+</head>
+<style>
+    /* Victory overlay and message */
+    #victory-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 236, 179, 0.7);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s;
+    }
+    #victory-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .victory-message {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #f3883b;
+        text-shadow: 0 4px 24px #fff8f0, 0 2px 0 #ffb26b;
+        animation: pop 1.2s cubic-bezier(.68,-0.55,.27,1.55) 1;
+        letter-spacing: 2px;
+        padding: 30px 60px;
+        border-radius: 24px;
+        background: rgba(255,255,255,0.85);
+        box-shadow: 0 8px 32px rgba(243,136,59,0.12);
+    }
+    @keyframes pop {
+        0% { transform: scale(0.7); opacity: 0; }
+        60% { transform: scale(1.15); opacity: 1; }
+        100% { transform: scale(1); }
+    }
+    /* ...existing code... */
+    .main-title {
+        position: absolute;
+        top: 32px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: #f3883b;
+        letter-spacing: 3px;
+        text-shadow: 0 2px 12px #ffd6e0, 0 1px 0 #fff8f0;
+        background: rgba(255,255,255,0.7);
+        padding: 10px 36px;
+        border-radius: 16px;
+        z-index: 10;
+        box-shadow: 0 4px 24px rgba(243,136,59,0.08);
+        margin: 0;
+    }
+    body {
+        background: linear-gradient(135deg, #f9d29d 0%, #ffd6e0 100%);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .container {
+        background: #fff8f0;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        padding: 40px 32px 32px 32px;
+        max-width: 350px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    h1 {
+        text-align: center;
+        margin: 0 0 24px 0;
+        font-size: 2rem;
+        color: #d18d8d;
+        letter-spacing: 2px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    input[type="text"], input[type="number"], #guessnumber {
+        padding: 10px 14px;
+        border: 1.5px solid #f3883b;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        margin-bottom: 18px;
+        outline: none;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border 0.2s;
+    }
+    input[type="text"]:focus, input[type="text"]:focus, #guessnumber:focus {
+        border: 2px solid #ffb26b;
+    }
+    button {
+        background: linear-gradient(90deg, #f3883b 0%, #ffb26b 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 28px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 8px rgba(243,136,59,0.08);
+        transition: background 0.2s, transform 0.1s;
+    }
+    button:hover {
+        background: linear-gradient(90deg, #ffb26b 0%, #f3883b 100%);
+        transform: translateY(-2px) scale(1.03);
+    }
+    #result {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #e76f51;
+        margin-bottom: 10px;
+        min-height: 24px;
+        text-align: center;
+    }
+    #score {
+        font-size: 1.2rem;
+        color: #fff;
+        background: linear-gradient(90deg, #f3883b 0%, #ffb26b 100%);
+        border-radius: 8px;
+        padding: 8px 20px;
+        text-align: center;
+        margin-bottom: 0;
+        font-weight: 700;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 8px rgba(243,136,59,0.08);
+        display: inline-block;
+    }
+    #result {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+</style>
+<body>
+<div id="victory-overlay"><div class="victory-message">🎉 You Win! 🎉</div></div>
+
+
+<div class="main-title">PLAY MY GAME</div>
+
+<div class="container">
+    <h1>GUESS THE NUMBER</h1>
+    <input id="guessnumber" type="number" min="1" max="10" placeholder="Enter a number 1-10">
+    <button onclick="check()">CHECK</button>
+    <p id="result">YOU ARE WRONG/RIGHT</p>
+    <p id="score">SCORE</p>
+</div>
+
+<script>
+    // Show animated overlay message
+    function showVictoryOverlay() {
+        var overlay = document.getElementById('victory-overlay');
+        overlay.classList.add('active');
+        setTimeout(function() {
+            overlay.classList.remove('active');
+        }, 2200);
+    }
+    //selecting input box,paragraph
+    var guessnumber = document.getElementById("guessnumber")
+    var result=document.getElementById("result")
+    var score=document.getElementById("score")
+    var randomNumber = Math.floor(Math.random()*10)+1
+    var totalscore=10
+
+
+    function check() {
+        var enterednumber = guessnumber.value;
+        if (randomNumber == enterednumber) {
+            console.log("Right");
+            result.innerHTML = '<span style="font-size:1.5em;">✅</span> <span>YOU ARE RIGHT</span>';
+            showVictoryOverlay();
+        } else {
+            totalscore = totalscore - 1;
+            score.textContent = "SCORE: " + totalscore;
+            result.innerHTML = '<span style="font-size:1.5em;">❌</span> <span>YOU LOST 1 SCORE</span>';
+        }
+    }
+</script>
+
+
+
+    
+</body>
+</html>
